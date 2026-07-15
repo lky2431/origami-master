@@ -1,17 +1,702 @@
+@font-face {
+  font-family: 'KaoriGel';
+  src: url('/assets/fonts/KaoriGel.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'KaoriGelBold';
+  src: url('/assets/fonts/KaoriGelBold.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Hawkeye';
+  src: url('/assets/fonts/Hawkeye.otf') format('opentype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'HawkeyeFront';
+  src: url('/assets/fonts/Hawkeye Front.otf') format('opentype');
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+
 body {
   margin: 0;
-  padding: 0;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #0f0f0f;
+  color: #201711;
+  background-color: #fff2dd;
+  background-image:
+    radial-gradient(circle at 82% 14%, rgba(35, 116, 132, 0.22), transparent 28%),
+    radial-gradient(circle at 15% 86%, rgba(188, 36, 30, 0.18), transparent 28%),
+    url('/assets/images/japan_background.jpg');
+  background-size:
+    auto,
+    auto,
+    240px auto;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+button {
+  font: inherit;
 }
 
 #app {
+  position: relative;
   width: 100%;
   height: 100vh;
+  min-height: 100svh;
   overflow: hidden;
+  isolation: isolate;
+}
+
+#game-container,
+#react-root {
+  position: absolute;
+  inset: 0;
 }
 
 #game-container {
+  z-index: 1;
+}
+
+#game-container canvas {
+  display: block;
+}
+
+#react-root {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.origami-hud,
+.origami-results {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.origami-hud {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.origami-topbar,
+.paper-caption,
+.origami-bottom,
+.results-page {
+  animation: rise-in 360ms ease both;
+}
+
+.origami-results {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background:
+    linear-gradient(180deg, rgba(255, 247, 228, 0.54), rgba(255, 247, 228, 0.72)),
+    radial-gradient(circle at 82% 18%, rgba(35, 116, 132, 0.18), transparent 30%);
+  backdrop-filter: blur(2px) saturate(1.12);
+}
+
+.origami-topbar,
+.results-topbar {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) minmax(64px, auto);
+  align-items: center;
+  gap: 12px;
+  padding: max(14px, env(safe-area-inset-top)) clamp(16px, 4vw, 42px) 10px;
+}
+
+.results-topbar {
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+}
+
+.icon-button,
+.target-card,
+.history-button,
+.text-button,
+.stamp-button {
+  position: relative;
+  isolation: isolate;
+  pointer-events: auto;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.icon-button::before,
+.target-card::before,
+.history-button::before,
+.text-button::before,
+.stamp-button::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  background-image: url('/assets/images/ui_button_red.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  filter:
+    drop-shadow(5px 7px 0 rgba(35, 116, 132, 0.14))
+    drop-shadow(0 8px 14px rgba(48, 32, 18, 0.12));
+}
+
+.icon-button:active,
+.target-card:active,
+.history-button:active,
+.text-button:active,
+.stamp-button:active {
+  transform: translateY(1px);
+}
+
+.icon-button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #fff8e9;
+}
+
+.back-button {
+  justify-self: center;
+  padding: 0;
+}
+
+.back-button span {
+  width: 13px;
+  height: 13px;
+  border-bottom: 3px solid currentColor;
+  border-left: 3px solid currentColor;
+  transform: translateX(2px) rotate(45deg);
+}
+
+.challenge-title {
+  min-width: 0;
+  text-align: center;
+  text-shadow: 0 2px 0 rgba(255, 249, 234, 0.92);
+}
+
+.challenge-title .eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  font-family: 'KaoriGelBold', Georgia, serif;
+  font-size: clamp(13px, 2.5vw, 16px);
+  color: #237484;
+  letter-spacing: 0;
+}
+
+.challenge-title h1 {
+  margin: 0;
+  overflow: hidden;
+  color: #17110d;
+  font-family: 'KaoriGelBold', Georgia, serif;
+  font-size: clamp(18px, 4.1vw, 28px);
+  line-height: 1.02;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timer-pill {
+  justify-self: end;
+  min-width: 64px;
+  padding: 9px 12px 8px;
+  color: #fff8e9;
+  text-align: center;
+  background:
+    linear-gradient(180deg, rgba(215, 53, 42, 0.92), rgba(159, 32, 27, 0.92)),
+    url('/assets/images/ui_banner_modern.png') center / 100% 100% no-repeat;
+  box-shadow:
+    4px 6px 0 rgba(35, 116, 132, 0.14),
+    0 8px 18px rgba(86, 20, 14, 0.16);
+  clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+}
+
+.timer-pill span {
+  font-family: 'KaoriGelBold', Georgia, serif;
+  font-size: clamp(17px, 3.8vw, 23px);
+  line-height: 1;
+}
+
+.paper-caption {
+  align-self: start;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(590px, calc(100vw - 40px));
+  margin: 2px auto 0;
+  color: #2b211c;
+  font-family: 'KaoriGelBold', Georgia, serif;
+  font-size: clamp(13px, 2.8vw, 17px);
+  text-shadow: 0 1px 0 rgba(255, 249, 232, 0.9);
+}
+
+.paper-caption strong {
+  color: #8d2a20;
+}
+
+.origami-bottom {
+  display: grid;
+  grid-template-columns: minmax(92px, 128px) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(12px, 3vw, 22px);
+  padding: 0 clamp(16px, 4vw, 42px) max(16px, env(safe-area-inset-bottom));
+}
+
+.target-card {
+  display: flex;
+  min-height: 72px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
   width: 100%;
-  height: 100%;
+  padding: 10px 12px 9px;
+  color: #fff8e9;
+  text-align: center;
+}
+
+.fold-tools {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  pointer-events: auto;
+}
+
+.history-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.history-button {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-width: 0;
+  height: 40px;
+  place-items: center;
+  color: #fff8e9;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.history-button span {
+  font-family: Georgia, serif;
+  font-size: 28px;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+.history-button:disabled {
+  cursor: default;
+  opacity: 0.34;
+  filter: grayscale(0.72);
+}
+
+.history-button:disabled::before {
+  filter: none;
+}
+
+.target-label {
+  color: rgba(255, 248, 233, 0.82);
+  font-family: 'KaoriGelBold', Georgia, serif;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.target-card strong {
+  color: #fff8e9;
+  font-family: 'KaoriGelBold', Georgia, serif;
+  font-size: clamp(22px, 5vw, 32px);
+  line-height: 1;
+  text-shadow: none;
+}
+
+.play-panel {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  align-content: end;
+  padding-bottom: 2px;
+}
+
+.coach-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  max-width: 640px;
+}
+
+.coach-strip span {
+  padding: 6px 9px 5px;
+  color: #8d251e;
+  background: rgba(255, 250, 238, 0.86);
+  border-left: 4px solid rgba(35, 116, 132, 0.72);
+  box-shadow: 4px 5px 0 rgba(35, 116, 132, 0.1);
+  font-family: 'KaoriGelBold', Georgia, serif;
+  font-size: clamp(12px, 2.7vw, 14px);
+  line-height: 1;
+}
+
+.hint-text,
+.result-text,
+.empty-board,
+.confirm-panel p {
+  margin: 0;
+}
+
+.hint-text {
+  max-width: 620px;
+  color: #2c211c;
+  font-family: 'KaoriGelBold', Georgia, serif;
+  font-size: clamp(15px, 3.6vw, 20px);
+  line-height: 1.25;
+  text-shadow: 0 1px 0 rgba(255, 249, 232, 0.9);
+}
+
+.confirm-panel {
+  width: min(100%, 540px);
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  color: #211710;
+  background:
+    linear-gradient(90deg, rgba(255, 250, 238, 0.97), rgba(255, 244, 222, 0.92)),
+    url('/assets/images/japan_background.jpg');
+  background-size:
+    auto,
+    180px auto;
+  border: 12px solid transparent;
+  border-image: url('/assets/images/ui_panel_cream.png') 14 fill stretch;
+  box-shadow:
+    7px 9px 0 rgba(35, 116, 132, 0.12),
+    0 12px 26px rgba(57, 35, 17, 0.14);
+}
+
+.confirm-panel p {
+  font-family: 'KaoriGelBold', Georgia, serif;
+  font-size: clamp(16px, 3.6vw, 20px);
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.text-button,
+.stamp-button {
+  min-height: 40px;
+  padding: 10px 18px 9px;
+  color: #fff8e9;
+  font-family: 'KaoriGelBold', Georgia, serif;
+  font-size: 15px;
+  text-shadow: none;
+  text-transform: uppercase;
+}
+
+.text-button {
+  min-width: 104px;
+}
+
+.stamp-button {
+  min-width: 118px;
+}
+
+.results-page {
+  width: min(760px, calc(100vw - 32px));
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  gap: 18px;
+  padding: 18px 0 max(18px, env(safe-area-inset-bottom));
+}
+
+.score-panel,
+.leaderboard-page {
+  color: #211710;
+  background:
+    linear-gradient(135deg, rgba(255, 250, 238, 0.95), rgba(255, 243, 220, 0.88)),
+    url('/assets/images/japan_background.jpg');
+  background-size:
+    auto,
+    210px auto;
+  border: 12px solid transparent;
+  border-image: url('/assets/images/ui_panel_cream.png') 14 fill stretch;
+  box-shadow:
+    10px 14px 0 rgba(35, 116, 132, 0.12),
+    0 18px 36px rgba(46, 31, 18, 0.12);
+}
+
+.score-panel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(12px, 4vw, 22px);
+  align-items: center;
+  padding: clamp(18px, 4vw, 28px);
+}
+
+.score-seal {
+  width: clamp(96px, 24vw, 142px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  color: #fff8e9;
+  background: linear-gradient(180deg, #d9352b, #a51f1a);
+  box-shadow: 8px 11px 0 rgba(35, 116, 132, 0.13);
+  font-family: 'KaoriGelBold', Georgia, serif;
+}
+
+.score-seal span {
+  font-size: clamp(38px, 10vw, 66px);
+  line-height: 0.8;
+}
+
+.score-seal small {
+  margin-top: -28px;
+  font-size: clamp(17px, 4vw, 24px);
+}
+
+.score-copy {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.score-panel .eyebrow,
+.leaderboard-heading .eyebrow {
+  color: #237484;
+  font-family: 'KaoriGelBold', Georgia, serif;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.score-panel h2,
+.leaderboard-heading h2 {
+  margin: 0;
+  color: #17110d;
+  font-family: 'KaoriGelBold', Georgia, serif;
+  line-height: 1;
+}
+
+.score-panel h2 {
+  font-size: clamp(25px, 6vw, 42px);
+}
+
+.score-panel p {
+  margin: 0;
+  color: #5d4530;
+  font-family: 'KaoriGelBold', Georgia, serif;
+  font-size: clamp(15px, 3.5vw, 18px);
+}
+
+.score-stats {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.score-stats span {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  color: #6b503b;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.46);
+  font-family: 'KaoriGelBold', Georgia, serif;
+  font-size: clamp(12px, 3vw, 14px);
+}
+
+.score-stats strong {
+  color: #17110d;
+  font-size: clamp(20px, 5vw, 28px);
+  line-height: 1;
+}
+
+.leaderboard-page {
+  display: grid;
+  gap: 12px;
+  padding: clamp(16px, 4vw, 24px);
+}
+
+.leaderboard-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.leaderboard-heading h2 {
+  font-size: clamp(25px, 6vw, 36px);
+}
+
+.leaderboard-page ol {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leaderboard-page li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 10px;
+  color: #25180f;
+  background: rgba(255, 255, 255, 0.48);
+  font-family: 'KaoriGelBold', Georgia, serif;
+  font-size: clamp(14px, 3.5vw, 17px);
+}
+
+.leaderboard-page .rank {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: #fff8e9;
+  background: #bd241e;
+}
+
+.leaderboard-page .player-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboard-page li strong {
+  color: #9c2a22;
+}
+
+.leaderboard-page li small,
+.empty-board {
+  color: #6b503b;
+}
+
+.empty-board {
+  margin: 0;
+  font-family: 'KaoriGelBold', Georgia, serif;
+  font-size: 16px;
+}
+
+@media (min-width: 820px) {
+  .origami-topbar,
+  .results-topbar {
+    grid-template-columns: 54px minmax(0, 1fr) 92px;
+    padding-top: 22px;
+  }
+
+  .results-topbar {
+    grid-template-columns: 54px minmax(0, 1fr) 54px;
+  }
+
+  .origami-bottom {
+    grid-template-columns: 132px minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .play-panel {
+    align-items: end;
+  }
+}
+
+@media (max-height: 640px) {
+  .origami-topbar {
+    padding-top: 10px;
+    padding-bottom: 6px;
+  }
+
+  .challenge-title .eyebrow {
+    display: none;
+  }
+
+  .origami-bottom {
+    padding-bottom: 10px;
+  }
+
+  .target-card {
+    min-height: 58px;
+  }
+
+  .leaderboard-page li:nth-child(n + 7) {
+    display: none;
+  }
+}
+
+@media (max-width: 430px) {
+  .origami-topbar {
+    grid-template-columns: 42px minmax(0, 1fr) 60px;
+    gap: 8px;
+  }
+
+  .results-topbar {
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    gap: 8px;
+  }
+
+  .icon-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .origami-bottom {
+    grid-template-columns: minmax(82px, 98px) minmax(0, 1fr);
+  }
+
+  .confirm-actions {
+    gap: 8px;
+  }
+
+  .text-button,
+  .stamp-button {
+    flex: 1;
+    padding-inline: 10px;
+  }
+
+  .leaderboard-page li {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+  }
+
+  .leaderboard-page li small {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .score-panel {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

@@ -5,6 +5,9 @@ import { MainMenu } from './scenes/MainMenu';
 import * as Phaser from 'phaser';
 import { AUTO, Game } from 'phaser';
 import { Preloader } from './scenes/Preloader';
+import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { OrigamiHud } from './GameHud';
 
 //  Find out more information about the Game Config at:
 //  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
@@ -28,5 +31,10 @@ const StartGame = (parent: string) => {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  const reactRoot = document.getElementById('react-root');
+  if (reactRoot) {
+    createRoot(reactRoot).render(createElement(OrigamiHud));
+  }
+
   StartGame('game-container');
 });

@@ -2,3 +2,7 @@ node_modules
 .DS_Store
 dist
 .env
+*.af
+.codex
+.agents
+.vscode

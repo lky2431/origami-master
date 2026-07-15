@@ -1,30 +1,58 @@
-## Devvit Phaser Starter
+# Origami Master
 
-A starter to build web applications on Reddit's developer platform
+Origami Master is a daily spatial puzzle built to play directly inside Reddit. Players fold a virtual sheet of paper to reproduce a target arrangement of ink marks, using only three folds before the timer expires.
 
-- [Devvit](https://developers.reddit.com/): A way to build and deploy immersive games on Reddit
-- [Vite](https://vite.dev/): For compiling the webView
-- [Phaser](https://phaser.io/): 2D game engine
-- [Hono](https://hono.dev/): For backend logic
-- [TypeScript](https://www.typescriptlang.org/): For type safety
+The game combines a Japanese-inspired visual style with short, replayable challenges, animated paper folding, and a daily community leaderboard.
 
-## Getting Started
+## How to Play
 
-> Make sure you have Node 22 downloaded on your machine before running!
+1. Open the Origami Master post and press **Start**.
+2. Hold **Target** to preview the red marks you need to reproduce.
+3. Drag across the paper to place a fold axis.
+4. Review the crease and confirm the fold.
+5. Match as many target marks as possible within three folds and 90 seconds.
 
-1. Run `npm create devvit@latest --template=phaser`
-2. Go through the installation wizard. You will need to create a Reddit account and connect it to Reddit developers
-3. Copy the command on the success page into your terminal
+Each fold mirrors the existing ink marks across the selected axis. Correct matches increase the final score, while unnecessary extra marks reduce it. Players can undo or redo folds before completing the challenge.
 
-## Commands
+## Features
 
-- `npm run dev`: Starts a development server where you can develop your application live on Reddit.
-- `npm run build`: Builds your client and server projects
-- `npm run deploy`: Uploads a new version of your app
-- `npm run launch`: Publishes your app for review
-- `npm run login`: Logs your CLI into Reddit
-- `npm run type-check`: Type checks, lints, and prettifies your app
+- A deterministic daily origami puzzle
+- Three-fold, 90-second challenges
+- Responsive mobile and desktop layouts inside Reddit
+- Continuous forward and reverse paper-fold animations
+- Hold-to-preview target overlay
+- Fold confirmation, undo, and redo controls
+- Match scoring with penalties for extra marks
+- Daily top-10 leaderboard using Reddit usernames
+- Fast inline splash view and an expanded gameplay view
+- Moderator tools for creating or resetting daily challenges
 
-## Credits
+## Reddit Integration
 
-Thanks to the Phaser team for [providing a great template](https://github.com/phaserjs/template-vite-ts)!
+Origami Master is a Devvit Web application. The inline entry point provides a lightweight preview in the Reddit feed, while the expanded entry point loads the complete Phaser game and React interface.
+
+The backend uses Devvit's server environment to:
+
+- Read the current Reddit username for leaderboard entries
+- Store daily challenge data and scores in Redis
+- Create the initial game post when the app is installed
+- Provide moderator-only challenge management actions
+
+No external account or separate sign-in is required.
+
+### Moderator Actions
+
+After installation, subreddit moderators can use the app menu to:
+
+- **Create today's challenge** - generates and posts the day's challenge once
+- **Reset Origami Master data** - clears the saved challenge and leaderboard data
+
+## Technology
+
+- [Devvit Web](https://developers.reddit.com/) for Reddit hosting and platform APIs
+- [Phaser](https://phaser.io/) for the game canvas and fold animation
+- [React](https://react.dev/) for the gameplay HUD and result screens
+- [Vite](https://vite.dev/) for client and server builds
+- [Hono](https://hono.dev/) for backend routes
+- TypeScript for shared client/server types
+- Devvit Redis for challenge and leaderboard persistence

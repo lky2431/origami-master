@@ -4,6 +4,7 @@
     "outDir": "../dist/types/client",
     "tsBuildInfoFile": "../dist/types/client/tsconfig.tsbuildinfo",
     "customConditions": ["browser"],
+    "jsx": "react-jsx",
     "rootDir": "../src/client",
     "strictPropertyInitialization": false
   },

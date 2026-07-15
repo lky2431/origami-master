@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "<% name %>",
+  "name": "origami-game",
   "post": {
     "dir": "dist/client",
     "entrypoints": {
@@ -20,18 +20,18 @@
   "menu": {
     "items": [
       {
-        "label": "Create a new post",
-        "description": "<% name %>",
+        "label": "Create today's challenge",
+        "description": "Generate today's Origami Master puzzle once",
         "location": "subreddit",
         "forUserType": "moderator",
-        "endpoint": "/internal/menu/post-create"
+        "endpoint": "/internal/menu/level-create"
       },
       {
-        "label": "Example form",
-        "description": "Show a simple form",
+        "label": "Reset Origami Master data",
+        "description": "Remove the saved challenge and leaderboard data",
         "location": "subreddit",
         "forUserType": "moderator",
-        "endpoint": "/internal/menu/example-form"
+        "endpoint": "/internal/menu/level-reset"
       }
     ]
   },
@@ -44,5 +44,8 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch"
+  },
+  "dev": {
+    "subreddit": "origami_game_dev"
   }
 }
